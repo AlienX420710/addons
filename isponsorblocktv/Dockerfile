@@ -14,11 +14,12 @@ RUN git clone --branch ${ISPONSORBLOCKTV_VERSION} --depth 1 https://github.com/d
 RUN cp -r /repo/src/* /app/ && cp /repo/requirements.txt /app/
 # Install build dependencies temporarily (needed for aiohttp), matching upstream approach
 RUN apk add --no-cache gcc musl-dev \
-    && uv pip install --system --index-strategy unsafe-best-match -r requirements.txt \
-    && apk del gcc musl-dev
+    && uv pip install --system --index
 # TODO: we need the below as UV_COMPILE_BYTECODE=1 is not working as expected, remove once fixed
-RUN python3 -m compileall -b -f . && \
-    find . -name "*.py" -type f -delete
+RUN apk add --no-cache gcc musl-dev \
+    && uv pip install --system --index-strategy unsafe-best-match -r requirements.txt \
+    && uv pip install --system rich-click \
+    && apk del gcc musl-dev
 
 FROM $BUILD_FROM
 ENV iSPBTV_docker=True iSPBTV_data_dir=data TERM=xterm-256color COLORTERM=truecolor
